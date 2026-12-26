@@ -22,11 +22,8 @@ WUPS_PLUGIN_LICENSE("GPL");
 WUPS_USE_WUT_DEVOPTAB();           // Use the wut devoptabs
 WUPS_USE_STORAGE("wiiu_presence"); // Unique id for the storage api
 
-// Create miscellanious variables
 std::jthread tthread;
-int elapsed;
-std::string app    = "";
-
+time_t elapsed;
 
 // WiiU-Presence fork, 2026-12-26. Only send to the configured computer.
 void Broadcast(const std::string& packet) {
@@ -41,34 +38,43 @@ void Broadcast(const std::string& packet) {
     close(sock);
 }
 
-void GameLoop(std::stop_token stoken) {
-    const auto title = ReplaceSlashN(GetAppTitle(ENGLISH, true));
-    while (!stoken.stop_requested() && config.enabled.value) {
-        if (!app.empty()) {
+// Aroma starts the worker for the system menu and again on each title.
+void GameLoop(std::stop_token stop) {
+    std::string app, title;
+    unsigned attempt = 0;
+    while (!stop.stop_requested()) {
+        if (app.empty() || title.empty()) {
+            title = ReplaceSlashN(GetAppTitle(ENGLISH, true));
+            app = GetXmlTag("shortname_en") == "Health and Safety Information"
+                ? "Homebrew Application" : ReplaceSlashN(GetAppTitle(config.lang.value, config.title.value));
+            if (config.cod.value && app.find("Call of Duty") != std::string::npos) return;
+        }
+        if (!app.empty() && !title.empty()) {
             Broadcast("WUP1\n" + std::to_string(time(nullptr) - elapsed) + "\n" + title + "\n" + app);
         }
-        // Five second interval
-        for (int i=0; i<5 && !stoken.stop_requested() && config.enabled.value; i++) {
-            std::this_thread::sleep_for(std::chrono::milliseconds(1000));
-        }
+        // Retry quickly while networking comes up. Keep title transitions responsive.
+        int ticks = attempt++ < 5 ? 10 : 50;
+        while (ticks-- && !stop.stop_requested())
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }
-    return;
+}
+
+void StopPresence() {
+    if (tthread.joinable()) {
+        tthread.request_stop();
+        tthread.join();
+    }
+}
+
+void StartPresence() {
+    if (config.enabled.value && config.ip.value && config.ip.value != UINT32_MAX)
+        tthread = std::jthread(GameLoop);
 }
 
 void ConfigMenuClosedCallback() {
+    StopPresence();
     WUPSStorageAPI::SaveStorage();
-
-    app = GetXmlTag("shortname_en") == "Health and Safety Information" ? "Homebrew Application" : ReplaceSlashN(GetAppTitle(config.lang.value, config.title.value));
-
-
-    if (tthread.joinable()) {
-        tthread.request_stop();
-        tthread.join(); // Wait for thread to finish before starting a new one
-    }
-
-    if ((config.enabled.value && !(config.cod.value && app.find("Call of Duty") != std::string::npos))) {
-        tthread = std::jthread(GameLoop);
-    }
+    StartPresence();
 }
 
 INITIALIZE_PLUGIN() {
@@ -93,30 +99,16 @@ INITIALIZE_PLUGIN() {
 }
 
 ON_APPLICATION_START() {
-    app = GetXmlTag("shortname_en") == "Health and Safety Information" ? "Homebrew Application" : ReplaceSlashN(GetAppTitle(config.lang.value, config.title.value)); 
-
+    StopPresence();
     elapsed = time(nullptr);
-
-
-    if (tthread.joinable()) {
-        tthread.request_stop();
-        tthread.join(); // Wait for thread to finish before starting a new one
-    }
-    if (config.enabled.value && !(config.cod.value && app.find("Call of Duty") != std::string::npos)) tthread = std::jthread(GameLoop);
+    StartPresence();
 }
 
-ON_APPLICATION_REQUESTS_EXIT() {    
-    if (tthread.joinable()) {
-        tthread.request_stop();
-        tthread.join(); // Wait for thread to finish
-    }
+ON_APPLICATION_REQUESTS_EXIT() {
+    StopPresence();
 }
 
 DEINITIALIZE_PLUGIN() {
-    if (tthread.joinable()) {
-        tthread.request_stop();
-        tthread.join(); // Wait for thread to finish
-    }
-
+    StopPresence();
     Mocha_DeInitLibrary();
 }

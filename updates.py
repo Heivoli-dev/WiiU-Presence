@@ -1,4 +1,5 @@
 """Download verified release archives without executing them."""
+import sys
 import hashlib
 import json
 import re
@@ -14,8 +15,11 @@ def check():
     if not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
         return
     folder = Path(__file__).resolve().parent
-    if (folder / "VERSION").exists() and (folder / "VERSION").read_text().strip() == tag:
+    local = (folder / "VERSION").read_text().strip()
+    if tuple(map(int, local[1:].split("."))) >= tuple(map(int, tag[1:].split("."))):
         return
+    if getattr(sys, "frozen", False):
+        folder = Path.home() / "Downloads"
     target = folder / f"WiiU-Presence-{tag}.zip"
     if target.exists():
         return

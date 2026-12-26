@@ -7,3 +7,7 @@ wiiu/build/
 *.elf
 *.map
 *.zip
+
+build/
+dist/
+*.spec
