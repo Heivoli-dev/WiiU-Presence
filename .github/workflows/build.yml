@@ -1,0 +1,45 @@
+name: Build WiiU Presence
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -r requirements.txt && python -m unittest
+      - run: |
+          docker build wiiu -t builder
+          docker run --rm -v "$PWD/wiiu:/project" builder make
+          mkdir -p sd/wiiu/environments/aroma/plugins
+          cp wiiu/WiiUPresence.wps sd/wiiu/environments/aroma/plugins/
+          echo "$GITHUB_REF_NAME" > VERSION
+          zip -r WiiU-Presence.zip sd VERSION updates.py bridge.py requirements.txt README.md LICENSE
+          sha256sum WiiU-Presence.zip > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WiiU-Presence
+          path: |
+            WiiU-Presence.zip
+            SHA256SUMS
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: WiiU-Presence
+      - run: gh release create "$GITHUB_REF_NAME" WiiU-Presence.zip SHA256SUMS --repo "$GITHUB_REPOSITORY" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

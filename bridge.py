@@ -86,6 +86,8 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, default=5005)
     parser.add_argument("--app-id", default=APP)
     args = parser.parse_args()
+    import threading, updates
+    threading.Thread(target=updates.background, daemon=True).start()
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
         sock.bind(("", args.port))
         sock.settimeout(1)
