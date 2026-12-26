@@ -1,7 +1,7 @@
 /**
  * The version number of the plugin.
  */
-#define VERSION "v0.2.0"
+#define VERSION "v0.2.1"
 
 /**
  * The oldest version of the pc app that the plugin completely supports, as a double.

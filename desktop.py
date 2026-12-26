@@ -186,7 +186,7 @@ def main():
     tray = QSystemTrayIcon(icons[0])
     menu = QMenu()
     tray.setContextMenu(menu)
-    menu.addAction("WiiU Presence  ·  0.2.0").setEnabled(False)
+    menu.addAction("WiiU Presence  ·  0.2.1").setEnabled(False)
     state = menu.addAction(status)
     state.setEnabled(False)
     game = menu.addAction("")
@@ -235,7 +235,7 @@ def main():
         if entry:
             title, data = entry
             minutes, seconds = divmod(max(0, int(time.time()) - data["start"]), 60)
-            game.setText(data["details"].replace("&", "&&") + f"  ·  {minutes}:{seconds:02}")
+            game.setText(data["name"].replace("&", "&&") + f"  ·  {minutes}:{seconds:02}")
             hide.setChecked(title in prefs["hidden"])
         pair.setVisible(bool(prefs["console"] or candidate))
         pair.setText("Oublier la Wii U  ·  " + prefs["console"] if prefs["console"] else "Associer la Wii U  ·  " + candidate)

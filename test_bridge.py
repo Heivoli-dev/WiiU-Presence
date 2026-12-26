@@ -11,8 +11,15 @@ class TestBridge(unittest.TestCase):
         data = bridge.activity(GAME, {"mario kart 8": "kart.jpg"}, 1000)
         self.assertEqual(data["start"], 910)
         self.assertTrue(data["large_image"].endswith("/icons/kart.jpg"))
-        self.assertEqual(data["details"], "Mario Kart 8")
+        self.assertEqual(data["name"], "Mario Kart 8")
+        self.assertEqual(data["details"], "Sur Wii U")
+        self.assertEqual(data["state"], "Par Heivoli Network")
         self.assertEqual(bridge.activity(GAME, {}, 1000)["large_image"], "preview")
+
+    def test_logo_variants(self):
+        images = {"mariokart8": "kart.jpg"}
+        packet = "WUP1\n30\nMARIO KART™  8\nTitre local".encode()
+        self.assertTrue(bridge.activity(packet, images, 100)["large_image"].endswith("/kart.jpg"))
 
     def test_invalid(self):
         for packet in [b"", b"\xff", GAME.replace(b"90", b"-1"), GAME + b"\nextra"]:

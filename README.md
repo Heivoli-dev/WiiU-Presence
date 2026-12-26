@@ -2,29 +2,16 @@
 
 Affiche le titre du jeu Wii U, son icône si elle est référencée et la durée de la session sur Discord. Version expérimentale pour Aroma et Discord de bureau. Tests sur console à réaliser.
 
-## Installation sans terminal
+## Installation rapide
 
-1. Dans les [versions publiques](https://github.com/Heivoli-dev/WiiU-Presence/releases/latest), télécharge **WiiU-Presence.zip** pour Aroma et **WiiU-Mac.zip** (Apple Silicon) ou **WiiU-Windows.zip** (x64). Les exécutables ne sont pas signés par un éditeur certifié.
-2. Ferme l’ancien relais Python. Décompresse l’application dans un emplacement permanent, lance-la et ouvre son icône de manette dans la barre des menus ou près de l’horloge. Coche **Lancer à l’ouverture de session** si tu le souhaites.
-3. Console éteinte, copie le contenu de `sd` à la racine de la carte SD. Le fichier doit être dans `sd:/wiiu/environments/aroma/plugins/WiiUPresence.wps`. Retire les autres plugins Rich Presence. Démarre sur Aroma, qui charge le plugin automatiquement.
-4. Sur le même réseau privé, ouvre **Adresse à saisir dans Aroma** sur l’ordinateur. Dans Aroma (L + bas + moins), ouvre **WiiU Presence → Advanced** et saisis cette IPv4 locale. Garde le port UDP 5005. Ferme le menu pour enregistrer. Mets à jour cette adresse si elle change.
-5. Ouvre Discord de bureau et active le partage d’activité. Dans le menu de la manette, confirme **Associer la Wii U** après avoir vérifié son IP. Le choix reste enregistré. Si l’IP de la console change, choisis **Oublier la Wii U** et associe-la à nouveau.
+Télécharge et décompresse le [pack WiiU Presence](https://github.com/Heivoli-dev/WiiU-Presence/releases/latest/download/WiiU-Presence.zip). Il contient le plugin Aroma et le relais pour ordinateur. Installe Python 3.13 et ouvre Discord de bureau avec le partage d’activité activé.
 
-La console envoie son activité dès que le réseau et les informations du titre sont disponibles. Le menu Wii U reste privé par défaut. Active **Partager le menu Wii U** pour le voir sur Discord dès le démarrage. Tu peux masquer le jeu en cours, puis décocher cette option en le relançant. Les réglages sont dans `~/.wiiu-presence/settings.json`. Désactive le lancement automatique avant de déplacer ou supprimer l’application.
+1. Console éteinte, copie le contenu du dossier `sd` à la racine de la carte SD. Le fichier doit se trouver dans `sd:/wiiu/environments/aroma/plugins/WiiUPresence.wps`.
+2. Connecte les deux appareils au même réseau privé. Double-clique sur **WiiU Presence.command** sur Mac ou **WiiU Presence.bat** sur Windows. Le premier lancement installe pypresence dans le dossier du pack.
+3. Démarre la console sous Aroma. Appuie sur **L + bas + −**, puis ouvre **WiiU Presence → Advanced**. Entre l’IPv4 locale de l’ordinateur affichée dans le terminal. Garde le port UDP 5005 et ferme le menu.
+4. Vérifie la console détectée et tape **o** puis Entrée. Laisse le terminal ouvert pendant que tu joues. Ctrl+C arrête le partage.
 
-## Relais en ligne de commande (alternative)
-
-1. Télécharge [WiiU-Presence.zip](https://github.com/Heivoli-dev/WiiU-Presence/releases/latest) dès qu’une version est disponible. Décompresse le fichier et copie le contenu de `sd` à la racine de la carte SD. Désactive tout autre plugin Rich Presence.
-2. Connecte la Wii U et l’ordinateur au même réseau privé. Dans le menu Aroma (L + bas + moins), ouvre **WiiU Presence → Advanced** et indique l’IPv4 locale de l’ordinateur. Le plugin reste silencieux sans adresse configurée.
-3. Lance Discord sur ordinateur et active le partage d’activité. Avec Python 3.13, ouvre un terminal dans le dossier décompressé et remplace l’adresse ci-dessous par celle de la **console**.
-
-```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python bridge.py 192.168.1.42
-```
-
-Sous Windows, utilise `py` puis `.venv\Scripts\python.exe`. Autorise si nécessaire UDP 5005 sur le réseau privé uniquement. Pour un autre port, règle les deux côtés avec la même valeur et ajoute `--port 5006` au relais. Ctrl+C arrête le partage.
+Aroma lance automatiquement le plugin. Aux sessions suivantes, ouvre Discord et le lanceur. Si l’adresse de la console change, relance `terminal.py --reset` avec le Python de l’environnement virtuel. Si celle du PC change, corrige-la dans Aroma.
 
 ## Confidentialité et fonctionnement
 

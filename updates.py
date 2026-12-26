@@ -4,7 +4,7 @@ import hashlib
 import json
 import re
 from pathlib import Path
-from urllib.request import urlopen
+from bridge import https as urlopen
 
 REPO = "Heivoli-dev/WiiU-Presence"
 

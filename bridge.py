@@ -3,6 +3,10 @@ import argparse
 import ipaddress
 import json
 import socket
+import ssl
+import sys
+import unicodedata
+from pathlib import Path
 import time
 from urllib.parse import quote
 from urllib.request import urlopen
@@ -14,13 +18,28 @@ DB = "https://raw.githubusercontent.com/flamingnineteen/richpresencewups-db/main
 APP = "1353248127469228074"  # Public RichPresenceWUPS application ID
 
 
+def https(url, timeout):
+    context = ssl.create_default_context()
+    if sys.platform == "darwin" and Path("/etc/ssl/cert.pem").is_file():
+        context.load_verify_locations(cafile="/etc/ssl/cert.pem")
+    return urlopen(url, timeout=timeout, context=context)
+
+
+def title_key(title):
+    return "".join(c for c in unicodedata.normalize("NFD", title.casefold()) if c.isalnum())
+
+
 def catalog():
     try:
-        with urlopen(DB + "/titles.json", timeout=5) as response:
-            return {k.casefold(): v for k, v in json.load(response).items()
-                    if isinstance(v, str)}
-    except (OSError, ValueError, AttributeError):
-        print("Catalogue indisponible, image par défaut.")
+        with https(DB + "/titles.json", timeout=5) as response:
+            entries = json.load(response)
+            images = {k.casefold(): v for k, v in entries.items() if isinstance(v, str)}
+            print(f"Catalogue chargé • {len(images)} titres", flush=True)
+            for title, filename in list(images.items()):
+                images.setdefault(title_key(title), filename)
+            return images
+    except (OSError, ValueError, AttributeError) as error:
+        print("Catalogue indisponible, image par défaut.", error)
         return {}
 
 
@@ -34,9 +53,10 @@ def activity(packet, images, now):
         return None
     if not all(t.isprintable() and 2 <= len(t.strip()) <= 128 for t in (title, game)):
         return None
-    icon = images.get(title.casefold())
-    return dict(details=game, state="Sur Wii U", start=int(now) - duration,
-                status_display_type=StatusDisplayType.DETAILS,
+    icon = (images.get(title.casefold()) or images.get(title_key(title))
+            or images.get(game.casefold()) or images.get(title_key(game)))
+    return dict(name=game, details="Sur Wii U", state="Par Heivoli Network", start=int(now) - duration,
+                status_display_type=StatusDisplayType.NAME,
                 large_image=DB + "/icons/" + quote(icon, safe="") if icon else "preview",
                 large_text=game)
 
@@ -58,7 +78,7 @@ def serve(sock, console, images, app_id):
                 continue
             if now < retry:
                 continue
-            if data and last and data["details"] == last["details"] and abs(
+            if data and last and data["name"] == last["name"] and abs(
                     data["start"] - last["start"]) <= 2 and now - sent < 60:
                 continue
             try:
@@ -67,7 +87,7 @@ def serve(sock, console, images, app_id):
                     client.connect()
                 if data:
                     client.update(**data)
-                    print(data["details"], flush=True)
+                    print(data["name"], "•", data["large_image"], flush=True)
                 else:
                     client.clear()
                 last, sent = data, now
