@@ -24,7 +24,7 @@ Le relais charge le [catalogue communautaire](https://github.com/FlamingNineteen
 
 ## Développement
 
-Tests avec `python -m unittest`. [Compilation locale avec Docker](wiiu/README.md). GitHub Actions compile chaque push sur main. Un tag vX.Y.Z publie automatiquement le ZIP et sa somme SHA-256. Le remplacement du plugin sur la carte SD reste manuel.
+Tests avec `python -m unittest`. [Compilation locale avec Docker](wiiu/README.md). GitHub Actions compile chaque push sur main. Un nouveau numéro vX.Y.Z dans `VERSION` publie automatiquement le ZIP et sa somme SHA-256. Le remplacement du plugin sur la carte SD reste manuel.
 
 Fork GPLv3 de [RichPresenceWUPS par Flaming19](https://github.com/FlamingNineteen/RichPresenceWUPS/tree/71816016317477a3d676f392fe71bad5bbca6c3f), modifié le 26 décembre 2026. Nouveau protocole WUP1, envoi ciblé, menu simplifié et relais Python indépendant. Les anciens clients sont incompatibles. Projet communautaire indépendant de Nintendo et Discord.
 Au démarrage, le relais consulte GitHub Releases et télécharge la dernière version différente dans son dossier après vérification SHA-256. Décompresse le ZIP et recopie le plugin sur la carte SD pour appliquer la mise à jour.
