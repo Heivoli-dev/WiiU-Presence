@@ -1,0 +1,9 @@
+.sdk/
+.venv/
+__pycache__/
+.DS_Store
+wiiu/build/
+*.wps
+*.elf
+*.map
+*.zip
