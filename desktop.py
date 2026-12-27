@@ -186,7 +186,7 @@ def main():
     tray = QSystemTrayIcon(icons[0])
     menu = QMenu()
     tray.setContextMenu(menu)
-    menu.addAction("WiiU Presence  ·  0.2.1").setEnabled(False)
+    menu.addAction("WiiU Presence  ·  0.2.2").setEnabled(False)
     state = menu.addAction(status)
     state.setEnabled(False)
     game = menu.addAction("")

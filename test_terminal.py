@@ -33,3 +33,27 @@ class TerminalTests(unittest.TestCase):
             with patch.object(terminal, "PAIR", path):
                 terminal.main()
             self.assertEqual(serve.call_args.args[1], "192.168.1.4")
+
+    @patch("sys.platform", "darwin")
+    @patch("terminal.bridge.subprocess.run")
+    def test_running_agent_and_port_conflict(self, run):
+        import errno
+        sock = Mock()
+        sock.bind.side_effect = OSError(errno.EADDRINUSE, "Address already in use")
+        agent = Mock(stdout="\tpid = 123\n")
+        run.side_effect = [agent, Mock(returncode=0), agent, Mock(returncode=1)]
+        self.assertFalse(terminal.bridge.bind_relay(sock, 5005))
+        with self.assertRaises(SystemExit):
+            terminal.bridge.bind_relay(sock, 5005)
+        with self.assertRaises(SystemExit):
+            terminal.bridge.bind_relay(sock, 5006)
+
+    @patch("sys.argv", ["terminal.py", "--reset"])
+    @patch("terminal.bridge.bind_relay", return_value=False)
+    def test_busy_reset_keeps_pairing(self, bind):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "terminal-ip"
+            path.write_text("192.168.1.4")
+            with patch.object(terminal, "PAIR", path):
+                terminal.main()
+            self.assertEqual(path.read_text(), "192.168.1.4")

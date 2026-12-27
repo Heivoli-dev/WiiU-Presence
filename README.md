@@ -13,6 +13,10 @@ Télécharge et décompresse le [pack WiiU Presence](https://github.com/Heivoli-
 
 Aroma lance automatiquement le plugin. Aux sessions suivantes, ouvre Discord et le lanceur. Si l’adresse de la console change, relance `terminal.py --reset` avec le Python de l’environnement virtuel. Si celle du PC change, corrige-la dans Aroma.
 
+## Relais déjà actif sur Mac
+
+Si tu as déjà configuré le démarrage automatique, le lanceur vérifie que le service WiiU Presence utilise bien le port UDP 5005. Dans ce cas, tu peux fermer le terminal et laisser Discord ouvert. Si un autre programme occupe le port, le lanceur signale le conflit et conserve la console associée, même avec `--reset`.
+
 ## Confidentialité et fonctionnement
 
 La console envoie chaque seconde au démarrage puis toutes les cinq secondes les titres anglais et localisé et la durée au PC configuré. Le relais filtre l’IP source, sans authentification. Utilise un réseau de confiance. Les applications système peuvent apparaître. Après 18 secondes sans signal, le relais efface l’activité. Aucun identifiant Nintendo ni jeton Discord requis.

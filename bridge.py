@@ -1,5 +1,8 @@
 """WiiU Presence • local Discord bridge."""
 import argparse
+import errno
+import os
+import subprocess
 import ipaddress
 import json
 import socket
@@ -61,6 +64,30 @@ def activity(packet, images, now):
                 large_text=game)
 
 
+def bind_relay(sock, port):
+    try:
+        sock.bind(("", port))
+        return True
+    except OSError as exc:
+        if sys.platform == "darwin" and port == 5005 and exc.errno == errno.EADDRINUSE:
+            try:
+                label = f"gui/{os.getuid()}/dev.heivoli.WiiUPresence.Terminal"
+                result = subprocess.run(["/bin/launchctl", "print", label],
+                                        capture_output=True, text=True, timeout=3)
+                for line in result.stdout.splitlines():
+                    if line.strip().startswith("pid = "):
+                        pid = line.split()[-1]
+                        if pid.isdigit() and subprocess.run(
+                            ["/usr/sbin/lsof", "-nP", "-a", "-p", pid, "-iUDP:5005"],
+                            capture_output=True, timeout=3
+                        ).returncode == 0:
+                            print("WiiU Presence est déjà actif en arrière-plan. Tu peux fermer ce terminal.")
+                            return False
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+        raise SystemExit(f"Port UDP {port} indisponible. {exc}") from exc
+
+
 def serve(sock, console, images, app_id):
     client = last = None
     seen = retry = sent = 0
@@ -109,7 +136,8 @@ if __name__ == "__main__":
     import threading, updates
     threading.Thread(target=updates.background, daemon=True).start()
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
-        sock.bind(("", args.port))
+        if not bind_relay(sock, args.port):
+            raise SystemExit(0)
         sock.settimeout(1)
         print("En attente de la Wii U", args.console)
         try:

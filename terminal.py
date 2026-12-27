@@ -35,13 +35,13 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--reset", action="store_true", help="Associer une autre console")
     args = parser.parse_args()
-    if args.reset:
-        PAIR.unlink(missing_ok=True)
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
-        try:
-            sock.bind(("", 5005))
-        except OSError as exc:
-            raise SystemExit(f"Port UDP 5005 indisponible. Ferme l’autre relais puis réessaie. {exc}")
+        if not bridge.bind_relay(sock, 5005):
+            if args.reset:
+                print("Association conservée. Arrête le relais automatique avant de la réinitialiser.")
+            return
+        if args.reset:
+            PAIR.unlink(missing_ok=True)
         print("Ouvre Discord sur ce Mac. Ctrl+C pour arrêter.")
         threading.Thread(target=updates.background, daemon=True).start()
         ip = str(ipaddress.IPv4Address(PAIR.read_text().strip())) if PAIR.exists() else discover(sock, PAIR)
