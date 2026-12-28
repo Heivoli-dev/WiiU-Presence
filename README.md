@@ -32,7 +32,7 @@ Au démarrage, le relais consulte GitHub Releases et télécharge la dernière v
 
 ## Pack personnalisé
 
-Dans [Configurer mon pack](https://presence.heivoli-network.fr/#configurer), saisis l’IP privée de la console et le port UDP. Le navigateur ajoute uniquement au ZIP local le fichier de réglages `connexion.json`. Évite de partager ce ZIP. Lance WiiU Presence après extraction. Dans Aroma, entre l’adresse du PC et le port affichés. L’association est déjà faite.
+Dans [Configurer mon pack](https://presence.heivoli-network.fr/#configurer), saisis l’IP privée affichée dans Aroma sous **L + bas + − → WiiUPresence → IP Wii U** (depuis la v0.2.3). Si elle est indisponible, connecte la console au réseau puis rouvre le menu. Choisis ensuite le port UDP. Le navigateur ajoute uniquement au ZIP local le fichier de réglages `connexion.json`. Évite de partager ce ZIP. Lance WiiU Presence après extraction. Dans Aroma, entre l’adresse du PC et le port affichés. L’association est déjà faite.
 
 Si tu coches le démarrage automatique, le premier lancement configure ta prochaine ouverture de session. Sur Windows, conserve le dossier en place. Pour désactiver cette option, lance « Desactiver demarrage ». Une case décochée laisse intact un démarrage automatique déjà installé.
 

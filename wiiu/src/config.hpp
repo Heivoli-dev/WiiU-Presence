@@ -1,5 +1,6 @@
 // WiiU-Presence fork, 2026-12-26. Simplified settings for unicast.
 #include <wups.h>
+#include <nn/ac/ac_c.h>
 #include <wups/config.h>
 #include <wups/config/WUPSConfigCategory.h>
 #include <wups/config/WUPSConfigItemBoolean.h>
@@ -187,6 +188,19 @@ void multipleValueItemChanged(ConfigItemMultipleValues *item, uint32_t newValue)
     WUPSStorageAPI::Store(item->identifier, newValue);
 }
 
+std::string IpToString(uint32_t ip);
+
+static std::string ConsoleAddressLabel() {
+    uint32_t ip = 0;
+    if (ACInitialize() == 0) {
+        const auto result = ACGetAssignedAddress(&ip);
+        ACFinalize();
+        if (result == 0 && ip != 0 && ip != UINT32_MAX)
+            return "IP Wii U : " + IpToString(ip);
+    }
+    return "IP Wii U indisponible - verifier le reseau";
+}
+
 WUPSConfigAPICallbackStatus ConfigMenuOpenedCallback(WUPSConfigCategoryHandle rootHandle) {
     // Create a new WUPSConfigCategory from the root handle
     WUPSConfigCategory root = WUPSConfigCategory(rootHandle);
@@ -195,6 +209,8 @@ WUPSConfigAPICallbackStatus ConfigMenuOpenedCallback(WUPSConfigCategoryHandle ro
         /* 
          * Setup Category
         */
+        const auto address = ConsoleAddressLabel();
+        root.add(WUPSConfigItemStub::Create(address.c_str()));
         auto setupCat = WUPSConfigCategory::Create("Setup");
         setupCat.add(WUPSConfigItemStub::Create("This plugin works with a computer application."));
         setupCat.add(WUPSConfigItemStub::Create("That application must be running to update rich presence."));
@@ -240,8 +256,9 @@ WUPSConfigAPICallbackStatus ConfigMenuOpenedCallback(WUPSConfigCategoryHandle ro
          * Advanced Category
         */
         auto advCat = WUPSConfigCategory::Create("Advanced");
-        // Sender ip address selection
-        advCat.add(WUPSConfigItemIPAddress::Create(config.ip.id, "IP address to send data to",
+        advCat.add(WUPSConfigItemStub::Create(address.c_str()));
+        // Destination computer
+        advCat.add(WUPSConfigItemIPAddress::Create(config.ip.id, "IP du PC / Mac",
                                                     config.ip.def, config.ip.value,
                                                     &ipAddressItemChanged));
 
