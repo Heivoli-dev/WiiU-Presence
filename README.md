@@ -29,3 +29,11 @@ Installe `requirements-desktop.txt`, puis utilise `python -m unittest` et `pytho
 
 Fork GPLv3 de [RichPresenceWUPS par Flaming19](https://github.com/FlamingNineteen/RichPresenceWUPS/tree/71816016317477a3d676f392fe71bad5bbca6c3f), modifié le 26 décembre 2026. Nouveau protocole WUP1, envoi ciblé, menu simplifié et relais Python indépendant. Les anciens clients sont incompatibles. Projet communautaire indépendant de Nintendo et Discord.
 Au démarrage, le relais consulte GitHub Releases et télécharge la dernière version différente dans son dossier (Téléchargements pour l’application graphique) après vérification SHA-256. Décompresse le ZIP et recopie le plugin sur la carte SD pour appliquer la mise à jour.
+
+## Pack personnalisé
+
+Dans [Configurer mon pack](https://presence.heivoli-network.fr/#configurer), saisis l’IP privée de la console et le port UDP. Le navigateur ajoute uniquement au ZIP local le fichier de réglages `connexion.json`. Évite de partager ce ZIP. Lance WiiU Presence après extraction. Dans Aroma, entre l’adresse du PC et le port affichés. L’association est déjà faite.
+
+Si tu coches le démarrage automatique, le premier lancement configure ta prochaine ouverture de session. Sur Windows, conserve le dossier en place. Pour désactiver cette option, lance « Desactiver demarrage ». Une case décochée laisse intact un démarrage automatique déjà installé.
+
+Pour générer les ressources du site, utilise `python3 web/build_pack.py archive-de-release.zip dossier-assets node_modules/fflate`. Insère le formulaire de `web/form.html` et charge preset.css, fflate.js et preset.js dans cet ordre.

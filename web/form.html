@@ -1,0 +1,15 @@
+<section class="glass" id="configurer" aria-labelledby="titre-config">
+<small>CONNEXION PERSONNALISÉE</small>
+<h2 id="titre-config">Prépare ton pack</h2>
+<p>Renseigne l’adresse de ta Wii U sur ton réseau Wi-Fi. Tu peux la retrouver dans la liste des appareils connectés à ta box.</p>
+<form id="preset">
+<div class="fields">
+<label>IP de la Wii U<input id="console-ip" required placeholder="192.168.1.25" inputmode="decimal" autocomplete="off" maxlength="15"></label>
+<label>Port UDP<input id="udp" required type="number" min="1024" max="65535" value="5005"></label>
+</div>
+<label class="auto"><input type="checkbox" id="login"> Lancer le relais à l’ouverture de ma session</label>
+<p>Cette option prend effet après le premier lancement. Sur Windows, garde le dossier décompressé à son emplacement.</p>
+<button class="primary" type="submit">Télécharger mon pack ↓</button>
+<p role="status" id="feedback">Mac et Windows · ZIP · Ton adresse IP reste dans ton navigateur et ton fichier.</p>
+</form>
+</section>
