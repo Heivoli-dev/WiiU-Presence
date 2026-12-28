@@ -192,10 +192,10 @@ std::string IpToString(uint32_t ip);
 
 static std::string ConsoleAddressLabel() {
     uint32_t ip = 0;
-    if (ACInitialize() == 0) {
+    if (NNResult_IsSuccess(ACInitialize())) {
         const auto result = ACGetAssignedAddress(&ip);
         ACFinalize();
-        if (result == 0 && ip != 0 && ip != UINT32_MAX)
+        if (NNResult_IsSuccess(result) && ip != 0 && ip != UINT32_MAX)
             return "IP Wii U : " + IpToString(ip);
     }
     return "IP Wii U indisponible - verifier le reseau";
